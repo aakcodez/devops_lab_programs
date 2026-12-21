@@ -1,15 +1,13 @@
 {
-  "name": "program_2",
+  "name": "program-2",
   "version": "1.0.0",
-  "description": "A Node.js app with multi-stage Dockerfile",
+  "description": "Multi-stage Dockerfile for Node.js Express app",
   "main": "dist/index.js",
   "scripts": {
-    "start": "node dist/index.js",
-    "build": "mkdir -p dist && cp -r src/* dist/"
+    "build": "mkdir -p dist && cp src/index.js dist/index.js",
+    "start": "node dist/index.js"
   },
-  "author": "Anvita",
-  "license": "ISC",
   "dependencies": {
-    "express": "^4.22.3"
+    "express": "^5.1.0"
   }
 }
