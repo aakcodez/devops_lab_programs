@@ -1,20 +1,26 @@
 apiVersion: v1
 kind: Pod
 metadata:
+  # Name and labels for the Python Pod
+  name: python-flask-pod
   labels:
-    run: python-pod
-  name: python-pod
+    app: python-flask
 spec:
   containers:
-  - command:
-    - python
-    - -u
-    - -c
-    - import time; print('Welcome to Kubernetes'); print('Python Pod is running');
-      time.sleep(3600)
-    image: python:3.12-slim
-    name: python-pod
-    resources: {}
-  dnsPolicy: ClusterFirst
-  restartPolicy: Never
-status: {}
+    - name: flask-container
+      # Official lightweight Python image from Docker Hub
+      image: python:3.11-slim
+      # Install Flask and start the mounted Python app
+      command: ["/bin/sh", "-c"]
+      args: ["pip install --no-cache-dir flask && python /app/app.py"]
+      # Port Flask listens on inside the container
+      ports:
+        - containerPort: 5000
+      # Mount the ConfigMap as /app/app.py
+      volumeMounts:
+        - name: app-code
+          mountPath: /app
+  volumes:
+    - name: app-code
+      configMap:
+        name: python-app-config
