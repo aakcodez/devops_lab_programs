@@ -26,51 +26,82 @@ Program_05/
 ├── .gitignore
 └── README.md
 
-## Step 1: Ensure Docker service is running
-docker --version
-docker compose version
+1. Navigate to Program_05
+Bash
 
-## Step 2: Create Project Structure → program-5
-mkdir program-5
-cd program-5
+cd ~/Documents/3rd\ sem/Devops/devops_lab_programs/Program_05
 
-## Step 3: Create a Dockerfile
-cat << 'DOCKERFILE' > Dockerfile
+2. Create Commented Dockerfile
+Bash
+
+cat << 'EOF' > Dockerfile
+# Use the official Jenkins Long-Term Support (LTS) base image
 FROM jenkins/jenkins:lts
+
+# Switch to root user to install system packages
 USER root
+
+# Update package index and install Docker CLI so Jenkins can interact with Docker
 RUN apt-get update && apt-get install -y docker.io
+
+# Switch back to the non-root jenkins user for security
 USER jenkins
-DOCKERFILE
+EOF
 
-## Step 4: Make a file → docker-compose.yml
-cat << 'COMPOSE' > docker-compose.yml
-version: '3.8'
+3. Create Commented docker-compose.yml
 
+(Note: The obsolete version: '3.8' line is removed so Docker Compose v2 doesn't print a warning.)
+Bash
+
+cat << 'EOF' > docker-compose.yml
 services:
   jenkins:
+    # Build the image from the Dockerfile in the current directory
     build: .
+    # Name the running container
     container_name: jenkins-ci
+    # Map host ports to Jenkins web UI (8080) and agent port (50000)
     ports:
       - "8080:8080"
       - "50000:50000"
+    # Persist Jenkins data and share the host Docker socket
     volumes:
       - jenkins_home:/var/jenkins_home
       - /var/run/docker.sock:/var/run/docker.sock
 
+# Define the named volume for persistent Jenkins configuration
 volumes:
   jenkins_home:
-COMPOSE
+EOF
 
-## Step 5: Build and Run Jenkins
+4. Build & Start Jenkins
+Bash
+
 docker compose up -d --build
 
-## Step 6: Test the running of Jenkins by logging into
-http://localhost:8080
+Verify the container is running:
+Bash
 
-Retrieve Admin Password:
+docker ps
+
+5. Access Jenkins & Retrieve Initial Admin Password
+
+    Open http://localhost:8080 in your browser.
+
+    Run this command to get the unlock password:
+
+Bash
+
 docker exec jenkins-ci cat /var/jenkins_home/secrets/initialAdminPassword
 
-## Step 7: List the Docker Images and Delete the Docker Image
+    Paste that password into the Jenkins setup screen.
+
+6. Clean-Up (Once Verified)
+Bash
+
+# Stop and remove the container and network (add -v to also remove the jenkins_home volume)
+docker compose down
+
+# List and remove the built image
 docker images
-docker image rm program5-jenkins:latest
-EOF
+docker image rm program_05-jenkins:latest
